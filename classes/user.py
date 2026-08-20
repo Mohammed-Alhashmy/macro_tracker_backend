@@ -1,32 +1,87 @@
 import sqlite3
+from werkzeug.security import generate_password_hash, check_password_hash
 
 class User:
-    def __init__(self, user, d_calories, user_id=None):
+    def __init__(self, user, daily_calories, password, user_id=None):
+
+        self.password_hash = generate_password_hash(password)
         self.user_id = user_id
-
         self.user = user
+        self.daily_calories = daily_calories
 
-        self.d_calories = d_calories
+    def register(self, db_path='database/macro_tracker.db'):
 
-    def save_db(self, db_path="database/macro_tracker.db"):
         connect = sqlite3.connect(db_path)
+        cr = connect.cursor()
 
+        try:
+            cr.execute('''
+                INSERT INTO users (user, password_hash, daily_calories)
+                VALUES (?, ?, ?)
+                
+            ''',(self.user, self.password_hash, self.daily_calories))
+            self.user_id = cr.lastrowid
+
+            connect.commit()
+
+            print(f"Account for : {self.user} Created Successfully !")
+            
+            return True
+
+        except sqlite3.IntegrityError:
+
+            print("Error Username already Taken .")
+
+            return False
+
+        finally: 
+            connect.close()
+
+    @staticmethod
+    def login (user, password, db_path='database/macro_tracker.db'):
+
+        connect = sqlite3.connect(db_path)                                                        # i need explane 
         cr = connect.cursor()
 
         cr.execute('''
-            INSERT INTO users (user, daily_calories)
-            VALUES (?, ?)
-        
-        ''',(self.user, self.d_calories)
-        )
+                SELECT id, user, password_hash, daily_calories FROM users WHERE user = ?
 
-        self.user_id = cr.lastrowid
-        connect.commit()
+                ''',(user,))
+        user_data = cr.fetchone()
         connect.close()
 
-# تجربة إضافة مستخدم
-test_user = User("Fahad", 2500)
-test_user.save_db()
+
+        
+        if user_data:
+
+            stored_hash = user_data[2]
+
+            if check_password_hash(stored_hash, password):
+
+                print(f"Welcome back, {user}")
+
+                return User(
+                    user=user_data[1],
+                    password="DUMMY_PASS",
+                    daily_calories=user_data[3],
+                    user_id=user_data[0]
+                    )
+
+        print("Invalid username or password.")
+
+        return None
+            
+
+
+
+
+
+
+
+
+
+
+
 
 
 

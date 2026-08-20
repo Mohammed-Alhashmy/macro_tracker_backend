@@ -8,7 +8,8 @@ cr = connect.cursor()
 cr.execute('''
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user TEXT NOT NULL,
+    user TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
     daily_calories INTEGER NOT NULL
 )
 ''')

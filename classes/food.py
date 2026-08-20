@@ -9,4 +9,4 @@ class Food:
 
     def get_macros(self):
 
-        return f"{self.name} Contain : {self.calorise}, {self.protein}, {self.carbs}, {self.fat}"
+        return f"{self.name} Contain : {self.calories}, {self.protein}, {self.carbs}, {self.fat}"
