@@ -9,6 +9,11 @@ class User:
         self.user = user
         self.daily_calories = daily_calories
 
+
+
+
+
+    # I need to review it later.
     def register(self, db_path='database/macro_tracker.db'):
 
         connect = sqlite3.connect(db_path)
@@ -40,7 +45,7 @@ class User:
     @staticmethod
     def login (user, password, db_path='database/macro_tracker.db'):
 
-        connect = sqlite3.connect(db_path)                                                        # i need explane 
+        connect = sqlite3.connect(db_path)                                                         
         cr = connect.cursor()
 
         cr.execute('''
