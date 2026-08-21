@@ -1,0 +1,61 @@
+from flask import Flask, jsonify, request
+from classes.user import User
+
+app = Flask(__name__)
+
+
+@app.route('/', methods=['GET'])
+def home():
+
+    return jsonify({
+            "status": "success",
+            "message": "Welcome to  Macro Tracker API"
+
+    }), 200
+
+
+@app.route('/api/register', methods=['POST'])
+def register():
+
+    data = request.get_json()
+
+    if not data or not all(key in data for key in ('user', 'password', 'daily_calories')):
+
+        return jsonify({"error" : "Missing required fields (user, password, daily_calories)"}), 400
+
+    new_user = User(
+        user = data['user'],
+        password = data['password'],
+        daily_calories = data['daily_calories']
+    )
+
+    if new_user.register():
+
+        return jsonify({"message": f"User '{data['user']}' registered successfully!"}), 201
+    else:
+        return jsonify({"error": "User already exists"}), 409
+
+@app.route('/api/login', methods=['POST'])
+def login():
+    data = request.get_json()
+
+    if not data or not all(key in data for key in ('user', 'password')):
+        return jsonify({"error" : "Missing user or password"}), 400
+
+    user = User.login(data['user'], data['password'])
+
+    if user : 
+        return jsonify({
+
+            "message" : "Login successful",
+            "user" : {
+                "id" : user.user_id,
+                "user" : user.user,
+                "daily_calories" : user.daily_calories
+            }
+        }), 200
+    else:
+        return jsonify({"error": "Invalid username or password"}), 401
+
+if __name__ == '__main__':  
+    app.run(debug=True, port=5001)
