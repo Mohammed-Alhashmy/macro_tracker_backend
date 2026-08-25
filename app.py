@@ -1,6 +1,9 @@
 from flask import Flask, jsonify, request
 from classes.user import User
 from classes.food import Food
+from classes.log import Log
+import json
+
 
 app = Flask(__name__)
 
@@ -60,7 +63,7 @@ def login():
 
 @app.route('/api/foods', methods=['GET'])
 def get_foods():
-    foods_list = Food.get_all_foods()
+    foods_list = Food.get_all_food()
     return jsonify({"foods": foods_list}),200
 
 @app.route('/api/foods', methods=['POST'])
@@ -84,6 +87,25 @@ def add_food_route():
     else:
         return jsonify({"error": "Food already exists"}), 409
 
+@app.route('/api/logs', methods=['POST'])
+def log_meal():
+    data = request.get_json()
+
+    required_keys = ('user_id', 'food_id', 'grams', 'date')
+    if not data or not all(key in data for key in required_keys):
+        return jsonify({"error": "Missing fields (user_id, food_id, grams, date)"}), 400
+
+    success = Log.add_log(
+        user_id=data['user_id'],
+        food_id=data['food_id'],
+        grams=data['grams'],
+        date=data['date']
+    )
+
+    if success:
+        return jsonify({"message": "Meal logged successfully!"}), 201
+    else:
+        return jsonify({"error": "Database error: Invalid user_id or food_id"}), 400
 
 
 if __name__ == '__main__':  

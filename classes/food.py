@@ -31,7 +31,7 @@ class Food:
             return False
 
     @classmethod
-    def get_all_food():
+    def get_all_food(cls):
         connect = sqlite3.connect("database/macro_tracker.db")
         cr = connect.cursor()
 
