@@ -1,21 +1,49 @@
-from user import User
-from food import Food
+import sqlite3
+class Log:
+    def __init__(self, user_id, food_id, grams, date, log_id=None):
 
-class MealLog:
-    def __init__(self, user, food, servings, data):
-        self.user = user
-        self.food = food
-        self.servings = servings
-        self.data = data
+        self.log_id = log_id
+        self.user_id = user_id
+        self.food_id = food_id
+        self.grams = grams
+        self.date = date
 
-    def calculate_total_calories(self):
+    @classmethod
+    def add_log(cls, user_id, food_id, grams, date):
+        try:
+            connect = sqlite3.connect('database/macro_tracker.db')
+            cr = connect.cursor()
+            cr.execute('PRAGMA foreign_keys = ON')
 
-        return self.food.calories * self.servings
+            cr.execute('''
+                INSERT INTO logs (user_id, food_id, grams, date)
+                VALUES (?, ?, ?, ?)
+            ''', (user_id, food_id, grams, date))
 
-    def get_result(self):
+            connect.commit()
+            connect.close()
+            return True
+        
+        except sqlite3.Error as e:
+            print(f"====== SQLITE ERROR: {e} ======")
+            return False
 
-        total_calories = self.calculate_total_calories()
+    @classmethod
+    def get_daily_summary(cls, user_id, date):
 
-        #If Not work I WILL check User class and Food class
+        connect = sqlite3.connect('database/macro_tracker.db')
+        cr = connect.cursor()
 
-        return f"In :{self.data} {self.user.user} ate {self.servings} {self.food.name} and The calories is :({total_calories})"          
+        cr.execute('''
+        SELECT foods.name, foods.calories, foods.protein, foods.carbs, foods.fat, logs.grams
+        FROM logs
+        JOIN foods ON logs.food_id = foods.id
+        WHERE logs.user_id = ? AND logs.date = ?
+        ''', (user_id, date))
+
+        records = cr.fetchall()
+        
+        connect.close()
+
+        return records
+            
