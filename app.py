@@ -108,5 +108,25 @@ def log_meal():
         return jsonify({"error": "Database error: Invalid user_id or food_id"}), 400
 
 
+@app.route('/api/logs/summary', methods=['GET'])
+def get_summary():
+    user_id = request.args.get('user_id')
+    date = request.args.get('date')
+
+    if not user_id or not date:
+        return jsonify({"error" : "Missing user_id or date"}), 400 
+
+
+    summary = Log.get_daily_summary(user_id, date)
+
+    if summary :
+        return jsonify(summary), 200
+    else:
+        return jsonify({"error": "Database error: Invalid user_id or date"}), 404
+
+ 
+        
+
+
 if __name__ == '__main__':  
     app.run(debug=True, port=5001)

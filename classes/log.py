@@ -45,5 +45,21 @@ class Log:
         
         connect.close()
 
-        return records
+        total_calories = 0
+        total_protein = 0
+        total_carbs = 0
+        total_fat = 0
+
+        for row in records :
+            total_calories += (row[1] / 100) * row[5] 
+            total_protein += (row[2] / 100) * row[5] 
+            total_carbs += (row[3] / 100) * row[5]
+            total_fat += (row[4] / 100) * row[5]
+        
+        return {
+                "total_calories": round(total_calories, 2),
+                "total_protein": round(total_protein, 2),
+                "total_carbs": round(total_carbs, 2),
+                "total_fat": round(total_fat, 2)
+                }
             
