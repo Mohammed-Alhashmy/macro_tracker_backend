@@ -45,6 +45,7 @@ class Log:
         
         connect.close()
 
+<<<<<<< HEAD
         total_calories = 0
         total_protein = 0
         total_carbs = 0
@@ -62,4 +63,7 @@ class Log:
                 "total_carbs": round(total_carbs, 2),
                 "total_fat": round(total_fat, 2)
                 }
+=======
+        return records
+>>>>>>> 1cb670804ed71dfc7c4001ff497381faecdf4db4
             
