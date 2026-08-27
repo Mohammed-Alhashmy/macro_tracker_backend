@@ -106,7 +106,6 @@ def log_meal():
         return jsonify({"message": "Meal logged successfully!"}), 201
     else:
         return jsonify({"error": "Database error: Invalid user_id or food_id"}), 400
-<<<<<<< HEAD
 
 
 @app.route('/api/logs/summary', methods=['GET'])
@@ -127,8 +126,6 @@ def get_summary():
 
  
         
-=======
->>>>>>> 1cb670804ed71dfc7c4001ff497381faecdf4db4
 
 
 if __name__ == '__main__':  
